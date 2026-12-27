@@ -1,0 +1,1184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STREET LEGENDS 3D</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #101820;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+canvas {
+    display: block;
+}
+
+#hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.top {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 2px 10px black;
+}
+
+.logo span {
+    color: #00e5ff;
+}
+
+.info {
+    background: #07131bd9;
+    padding: 13px 20px;
+    border: 1px solid #ffffff33;
+    border-radius: 12px;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.info strong {
+    color: #00e5ff;
+}
+
+.speed {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    background: #07131be8;
+    border: 1px solid #ffffff33;
+    border-radius: 16px;
+    padding: 15px 25px;
+    min-width: 150px;
+}
+
+.speed h1 {
+    font-size: 48px;
+    color: #00e5ff;
+}
+
+.speed small {
+    color: #aaa;
+}
+
+.controls {
+    position: absolute;
+    bottom: 25px;
+    right: 25px;
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+button {
+    border: 1px solid #ffffff55;
+    background: #101e2ddd;
+    color: white;
+    padding: 13px 17px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+}
+
+button:hover {
+    background: #007e99;
+}
+
+#mobile {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+#mobile button {
+    width: 65px;
+    height: 65px;
+    font-size: 23px;
+    background: #102b40dd;
+}
+
+#mobile .gas {
+    background: #007f75dd;
+}
+
+#mobile .brake {
+    background: #a32a36dd;
+}
+
+.panel {
+    position: absolute;
+    top: 85px;
+    left: 20px;
+    width: 220px;
+    background: #07131be8;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #ffffff33;
+    pointer-events: auto;
+}
+
+.panel h3 {
+    color: #00e5ff;
+    margin-bottom: 12px;
+}
+
+.panel button {
+    width: 100%;
+    margin: 4px 0;
+    text-align: left;
+}
+
+#message {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #00e5ff;
+    text-shadow: 0 3px 12px black;
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+@media(max-width:700px) {
+    .top {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .logo {
+        font-size: 15px;
+    }
+
+    .info {
+        padding: 8px;
+        font-size: 10px;
+    }
+
+    .panel {
+        top: 65px;
+        left: 10px;
+        width: 155px;
+        padding: 9px;
+    }
+
+    .panel button {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .speed {
+        bottom: 110px;
+        left: 10px;
+        padding: 8px 13px;
+    }
+
+    .speed h1 {
+        font-size: 32px;
+    }
+
+    .controls {
+        display: none;
+    }
+
+    #mobile {
+        display: flex;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+
+    <div class="top">
+        <div class="logo">STREET <span>LEGENDS</span></div>
+
+        <div class="info">
+            LOCATION: <strong id="location">CITY</strong><br>
+            VEHICLE: <strong id="vehicle">SUPERCAR</strong><br>
+            MISSION: <strong id="mission">FIND CHECKPOINT</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>GARAGE</h3>
+        <button onclick="changeCar('super')">🏎 Supercar</button>
+        <button onclick="changeCar('suv')">🚙 Luxury SUV</button>
+        <button onclick="changeCamera()">📷 Change Camera</button>
+        <button onclick="resetCar()">↻ Reset Car</button>
+    </div>
+
+    <div class="speed">
+        <small>SPEED</small>
+        <h1><span id="speed">0</span></h1>
+        <small>KM/H</small>
+    </div>
+
+    <div class="controls">
+        <button onclick="changeCamera()">CAMERA</button>
+        <button onclick="resetCar()">RESET</button>
+    </div>
+
+    <div id="mobile">
+        <button id="left">◀</button>
+        <button id="right">▶</button>
+        <button id="brake" class="brake">▼</button>
+        <button id="gas" class="gas">▲</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from "three";
+
+// =====================================
+// 1. GAME SETUP
+// =====================================
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x83bce0);
+scene.fog = new THREE.Fog(0x83bce0, 250, 1500);
+
+const camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    2500
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+document.body.appendChild(renderer.domElement);
+
+// Lighting
+
+const ambient = new THREE.HemisphereLight(
+    0xd9edff,
+    0x59604a,
+    2
+);
+
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+
+sun.position.set(200, 300, -100);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -350;
+sun.shadow.camera.right = 350;
+sun.shadow.camera.top = 350;
+sun.shadow.camera.bottom = -350;
+
+scene.add(sun);
+
+// =====================================
+// 2. MATERIALS
+// =====================================
+
+function material(color, roughness = 0.8) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+}
+
+const grass = material(0x568348);
+const roadMat = material(0x252a30);
+const lineMat = material(0xffffff);
+const concrete = material(0x777777);
+const buildingMat = [
+    material(0x8b9ba8),
+    material(0xaaa9a0),
+    material(0x485b6c),
+    material(0xbaa18b),
+    material(0x626c79)
+];
+
+const wheelMat = material(0x111111);
+const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x9dd9ec,
+    metalness: 0.6,
+    roughness: 0.2
+});
+
+// =====================================
+// 3. WORLD
+// =====================================
+
+function box(x, y, z, sx, sy, sz, mat, parent = scene) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(sx, sy, sz),
+        mat
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function ground(x, z, sx, sz, color) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(sx, sz),
+        material(color)
+    );
+
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, -0.15, z);
+    mesh.receiveShadow = true;
+
+    scene.add(mesh);
+}
+
+ground(0, 0, 3000, 1000, 0x568348);
+
+// Main highway
+
+box(0, 0, 0, 3000, 0.15, 18, roadMat);
+
+// Road markings
+
+for (let x = -1450; x < 1500; x += 35) {
+    box(x, 0.09, 0, 16, 0.05, 0.3, lineMat);
+}
+
+// Road boundaries
+
+box(0, 0.1, -9.3, 3000, 0.3, 0.5, concrete);
+box(0, 0.1, 9.3, 3000, 0.3, 0.5, concrete);
+
+// =====================================
+// 4. CITY ENVIRONMENT
+// =====================================
+
+for (let x = -280; x < 300; x += 35) {
+
+    for (let z of [-65, 65, -110, 110]) {
+
+        const h = 20 + Math.random() * 85;
+        const w = 18 + Math.random() * 12;
+
+        const building = box(
+            x + Math.random() * 10,
+            h / 2,
+            z + Math.random() * 8,
+            w,
+            h,
+            w,
+            buildingMat[Math.floor(Math.random() * buildingMat.length)]
+        );
+
+        // Building windows
+
+        const windows = new THREE.MeshStandardMaterial({
+            color: Math.random() > 0.5 ? 0x8edbff : 0xffd68a,
+            emissive: 0x172a40
+        });
+
+        for (let wy = 5; wy < h - 3; wy += 8) {
+
+            box(
+                building.position.x,
+                wy,
+                building.position.z - w / 2 - 0.1,
+                3,
+                3,
+                0.15,
+                windows
+            );
+
+        }
+    }
+}
+
+// Street lights
+
+for (let x = -280; x < 300; x += 35) {
+
+    for (let z of [-13, 13]) {
+
+        box(x, 4, z, 0.35, 8, 0.35, concrete);
+        box(x, 8, z + 2, 4, 0.2, 0.2, material(0xfff0b0));
+    }
+}
+
+// =====================================
+// 5. DESERT ENVIRONMENT
+// =====================================
+
+ground(700, 0, 850, 600, 0xc4a05f);
+
+const desertRockMat = material(0xa77a45);
+
+for (let i = 0; i < 180; i++) {
+
+    const x = 300 + Math.random() * 800;
+    const z = (Math.random() - 0.5) * 480;
+
+    if (Math.abs(z) < 17) continue;
+
+    const rock = new THREE.Mesh(
+        new THREE.ConeGeometry(
+            2 + Math.random() * 5,
+            4 + Math.random() * 10,
+            5
+        ),
+        desertRockMat
+    );
+
+    rock.position.set(x, 2, z);
+    rock.rotation.z = Math.random();
+    rock.castShadow = true;
+
+    scene.add(rock);
+}
+
+// Cacti
+
+const cactusMat = material(0x276c39);
+
+for (let i = 0; i < 70; i++) {
+
+    const x = 300 + Math.random() * 800;
+    const z = (Math.random() - 0.5) * 300;
+
+    if (Math.abs(z) < 18) continue;
+
+    const cactus = new THREE.Group();
+
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.7, 0.9, 7, 7),
+        cactusMat
+    );
+
+    trunk.position.y = 3.5;
+    cactus.add(trunk);
+
+    const arm = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.4, 0.4, 3, 7),
+        cactusMat
+    );
+
+    arm.position.set(1, 3.5, 0);
+    arm.rotation.z = Math.PI / 2;
+    cactus.add(arm);
+
+    cactus.position.set(x, 0, z);
+
+    scene.add(cactus);
+}
+
+// =====================================
+// 6. MOUNTAIN ENVIRONMENT
+// =====================================
+
+ground(-750, 0, 750, 650, 0x506d52);
+
+const mountainMat = material(0x657b76);
+const snowMat = material(0xe1e7e8);
+
+for (let i = 0; i < 35; i++) {
+
+    const x = -1150 + Math.random() * 800;
+    const z = (Math.random() - 0.5) * 550;
+
+    if (Math.abs(z) < 30) continue;
+
+    const height = 65 + Math.random() * 130;
+
+    const mountain = new THREE.Mesh(
+        new THREE.ConeGeometry(height * 0.55, height, 7),
+        mountainMat
+    );
+
+    mountain.position.set(x, height / 2 - 4, z);
+    mountain.rotation.y = Math.random();
+
+    mountain.castShadow = true;
+    scene.add(mountain);
+
+    if (height > 140) {
+
+        const snow = new THREE.Mesh(
+            new THREE.ConeGeometry(height * 0.18, height * 0.25, 7),
+            snowMat
+        );
+
+        snow.position.set(x, height * 0.82, z);
+        scene.add(snow);
+    }
+}
+
+// =====================================
+// 7. VEHICLE SYSTEM
+// =====================================
+
+let car;
+let wheels = [];
+
+let vehicleType = "super";
+let speed = 0;
+let steering = 0;
+let angle = 0;
+
+const keys = {};
+
+let firstPerson = false;
+
+function createCar(type) {
+
+    const group = new THREE.Group();
+
+    const isSUV = type === "suv";
+
+    const color = isSUV ? 0x168d69 : 0xe32642;
+
+    const bodyMat = new THREE.MeshStandardMaterial({
+        color,
+        metalness: 0.65,
+        roughness: 0.23
+    });
+
+    // Main body
+
+    box(0, 1.05, 0,
+        isSUV ? 5.2 : 4.8,
+        0.85,
+        isSUV ? 2.3 : 2.1,
+        bodyMat,
+        group
+    );
+
+    // Roof
+
+    box(
+        -0.4,
+        isSUV ? 2.1 : 1.85,
+        0,
+        isSUV ? 2.8 : 2.2,
+        isSUV ? 1.05 : 0.8,
+        1.8,
+        bodyMat,
+        group
+    );
+
+    // Front windshield
+
+    box(
+        0.75,
+        1.9,
+        0,
+        0.12,
+        0.85,
+        1.65,
+        glassMat,
+        group
+    );
+
+    // Rear windshield
+
+    box(
+        -1.55,
+        1.9,
+        0,
+        0.12,
+        0.8,
+        1.6,
+        glassMat,
+        group
+    );
+
+    // Front lights
+
+    for (let z of [-0.7, 0.7]) {
+
+        box(
+            2.43,
+            1.2,
+            z,
+            0.12,
+            0.28,
+            0.4,
+            material(0xffffff),
+            group
+        );
+
+        box(
+            -2.43,
+            1.2,
+            z,
+            0.12,
+            0.3,
+            0.4,
+            material(0xff3030),
+            group
+        );
+    }
+
+    // Wheels
+
+    wheels = [];
+
+    for (let x of [-1.5, 1.5]) {
+
+        for (let z of [-1.15, 1.15]) {
+
+            const wheel = new THREE.Mesh(
+                new THREE.CylinderGeometry(
+                    0.53,
+                    0.53,
+                    0.32,
+                    24
+                ),
+                wheelMat
+            );
+
+            wheel.rotation.x = Math.PI / 2;
+            wheel.position.set(x, 0.55, z);
+
+            group.add(wheel);
+            wheels.push(wheel);
+        }
+    }
+
+    // Bumpers
+
+    box(2.5, 0.8, 0, 0.25, 0.25, 2.1, material(0x333333), group);
+    box(-2.5, 0.8, 0, 0.25, 0.25, 2.1, material(0x333333), group);
+
+    group.position.set(0, 0, 0);
+
+    scene.add(group);
+
+    return group;
+}
+
+car = createCar("super");
+
+// =====================================
+// 8. TRAFFIC SYSTEM
+// =====================================
+
+const traffic = [];
+
+function createTraffic(x, z, color) {
+
+    const group = new THREE.Group();
+
+    box(
+        0, 0.9, 0,
+        4, 1.1, 1.9,
+        material(color),
+        group
+    );
+
+    box(
+        -0.4, 1.6, 0,
+        2, 0.7, 1.5,
+        glassMat,
+        group
+    );
+
+    group.position.set(x, 0, z);
+
+    scene.add(group);
+
+    traffic.push({
+        object: group,
+        speed: 12 + Math.random() * 15
+    });
+}
+
+for (let i = 0; i < 18; i++) {
+
+    createTraffic(
+        -200 + Math.random() * 1400,
+        Math.random() > 0.5 ? -4 : 4,
+        [0x2468d9, 0xe4d9c8, 0x222222, 0xd7a527][i % 4]
+    );
+}
+
+// =====================================
+// 9. CHECKPOINT MISSIONS
+// =====================================
+
+const checkpoints = [];
+
+function createCheckpoint(x) {
+
+    const group = new THREE.Group();
+
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(6, 0.5, 12, 40),
+        new THREE.MeshStandardMaterial({
+            color: 0x00eaff,
+            emissive: 0x0088aa
+        })
+    );
+
+    ring.position.y = 6;
+    group.add(ring);
+
+    group.position.set(x, 0, 0);
+
+    scene.add(group);
+
+    checkpoints.push({
+        object: group,
+        passed: false
+    });
+}
+
+for (let x = 120; x < 1400; x += 180) {
+    createCheckpoint(x);
+}
+
+let score = 0;
+
+function checkMission() {
+
+    checkpoints.forEach(point => {
+
+        if (point.passed) return;
+
+        const distance = car.position.distanceTo(
+            point.object.position
+        );
+
+        if (distance < 12) {
+
+            point.passed = true;
+            score += 100;
+
+            showMessage("CHECKPOINT +100");
+
+            document.getElementById("mission").textContent =
+                "SCORE: " + score;
+        }
+    });
+}
+
+// =====================================
+// 10. INPUT CONTROLS
+// =====================================
+
+window.addEventListener("keydown", e => {
+
+    keys[e.key.toLowerCase()] = true;
+
+    if (e.key.toLowerCase() === "c") {
+        changeCamera();
+    }
+
+    if (e.key.toLowerCase() === "r") {
+        resetCar();
+    }
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+function mobileControl(id, key) {
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        keys[key] = true;
+        button.setPointerCapture(e.pointerId);
+    });
+
+    function release(e) {
+        keys[key] = false;
+    }
+
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+}
+
+mobileControl("gas", "w");
+mobileControl("brake", "s");
+mobileControl("left", "a");
+mobileControl("right", "d");
+
+// =====================================
+// 11. GARAGE AND CAMERA
+// =====================================
+
+window.changeCar = function(type) {
+
+    if (vehicleType === type) return;
+
+    const position = car.position.clone();
+
+    scene.remove(car);
+
+    vehicleType = type;
+    car = createCar(type);
+
+    car.position.copy(position);
+
+    speed = 0;
+
+    document.getElementById("vehicle").textContent =
+        type === "super" ? "SUPERCAR" : "LUXURY SUV";
+
+    showMessage(type === "super" ? "SUPERCAR SELECTED" : "SUV SELECTED");
+};
+
+window.changeCamera = function() {
+
+    firstPerson = !firstPerson;
+
+    showMessage(firstPerson ? "FIRST PERSON" : "THIRD PERSON");
+};
+
+window.resetCar = function() {
+
+    car.position.set(0, 0, 0);
+
+    speed = 0;
+    angle = 0;
+
+    car.rotation.y = 0;
+
+    showMessage("VEHICLE RESET");
+};
+
+// =====================================
+// 12. GAME MESSAGE
+// =====================================
+
+let messageTimer;
+
+function showMessage(text) {
+
+    const element = document.getElementById("message");
+
+    element.textContent = text;
+    element.style.opacity = 1;
+
+    clearTimeout(messageTimer);
+
+    messageTimer = setTimeout(() => {
+        element.style.opacity = 0;
+    }, 1600);
+}
+
+// =====================================
+// 13. ENVIRONMENT SYSTEM
+// =====================================
+
+function updateEnvironment() {
+
+    const x = car.position.x;
+
+    let name = "CITY";
+
+    if (x > 300) name = "DESERT";
+    if (x < -300) name = "MOUNTAINS";
+
+    document.getElementById("location").textContent = name;
+
+    if (name === "DESERT") {
+
+        scene.background.set(0xe3a45e);
+        scene.fog.color.set(0xe3a45e);
+        sun.color.set(0xffd4a1);
+
+    } else if (name === "MOUNTAINS") {
+
+        scene.background.set(0x91b6bd);
+        scene.fog.color.set(0x91b6bd);
+        sun.color.set(0xe5f5ff);
+
+    } else {
+
+        scene.background.set(0x83bce0);
+        scene.fog.color.set(0x83bce0);
+        sun.color.set(0xffffff);
+    }
+}
+
+// =====================================
+// 14. DRIVING PHYSICS
+// =====================================
+
+function updateCar(delta) {
+
+    const accelerating = keys["w"] || keys["arrowup"];
+    const braking = keys["s"] || keys["arrowdown"];
+
+    const left = keys["a"] || keys["arrowleft"];
+    const right = keys["d"] || keys["arrowright"];
+
+    const handbrake = keys[" "];
+
+    const maxSpeed = vehicleType === "super" ? 95 : 65;
+
+    // Acceleration
+
+    if (accelerating) {
+        speed += 35 * delta;
+    }
+
+    // Reverse and brake
+
+    if (braking) {
+        speed -= 48 * delta;
+    }
+
+    // Speed limit
+
+    speed = THREE.MathUtils.clamp(
+        speed,
+        -20,
+        maxSpeed
+    );
+
+    // Natural friction
+
+    if (!accelerating && !braking) {
+
+        speed *= Math.pow(0.985, delta * 60);
+    }
+
+    // Steering
+
+    let turn = 0;
+
+    if (left) turn = 1;
+    if (right) turn = -1;
+
+    steering = THREE.MathUtils.damp(
+        steering,
+        turn,
+        7,
+        delta
+    );
+
+    const direction = Math.sign(speed);
+
+    angle += steering *
+        Math.min(Math.abs(speed) / 20, 1) *
+        direction *
+        delta * 1.5;
+
+    // Handbrake drift
+
+    if (handbrake) {
+        speed *= 0.975;
+    }
+
+    // Move car
+
+    car.position.x += Math.cos(angle) * speed * delta;
+
+    car.position.z -= Math.sin(angle) * speed * delta;
+
+    car.rotation.y = -angle;
+
+    // Keep vehicle in the world
+
+    car.position.z = THREE.MathUtils.clamp(
+        car.position.z,
+        -270,
+        270
+    );
+
+    // Wheel animation
+
+    wheels.forEach(wheel => {
+        wheel.rotation.z += speed * delta * 0.12;
+    });
+
+    document.getElementById("speed").textContent =
+        Math.round(Math.abs(speed) * 1.5);
+
+}
+
+// =====================================
+// 15. TRAFFIC UPDATE
+// =====================================
+
+function updateTraffic(delta) {
+
+    traffic.forEach(vehicle => {
+
+        vehicle.object.position.x += vehicle.speed * delta;
+
+        if (vehicle.object.position.x > car.position.x + 250) {
+
+            vehicle.object.position.x = car.position.x - 500;
+        }
+
+        // Collision detection
+
+        const distance = car.position.distanceTo(
+            vehicle.object.position
+        );
+
+        if (distance < 3.6) {
+
+            speed *= 0.9;
+        }
+    });
+}
+
+// =====================================
+// 16. CAMERA FOLLOW
+// =====================================
+
+function updateCamera(delta) {
+
+    const target = new THREE.Vector3();
+
+    if (firstPerson) {
+
+        target.set(
+            car.position.x + Math.cos(angle) * 1.2,
+            car.position.y + 2.2,
+            car.position.z - Math.sin(angle) * 0.15
+        );
+
+        camera.position.lerp(target, 1 - Math.pow(0.001, delta));
+
+        camera.rotation.set(0, -angle, 0);
+
+    } else {
+
+        target.set(
+            car.position.x - Math.cos(angle) * 11,
+            6,
+            car.position.z + Math.sin(angle) * 11
+        );
+
+        camera.position.lerp(
+            target,
+            1 - Math.pow(0.001, delta)
+        );
+
+        const look = new THREE.Vector3(
+            car.position.x + Math.cos(angle) * 5,
+            1.5,
+            car.position.z - Math.sin(angle) * 5
+        );
+
+        camera.lookAt(look);
+    }
+}
+
+// =====================================
+// 17. ANIMATION LOOP
+// =====================================
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const delta = Math.min(clock.getDelta(), 0.04);
+
+    updateCar(delta);
+
+    updateTraffic(delta);
+
+    updateCamera(delta);
+
+    updateEnvironment();
+
+    checkMission();
+
+    checkpoints.forEach(point => {
+
+        if (!point.passed) {
+            point.object.rotation.y += delta * 0.7;
+        }
+    });
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// =====================================
+// 18. WINDOW RESIZE
+// =====================================
+
+window.addEventListener("resize", () => {
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+</script>
+</body>
+</html>
